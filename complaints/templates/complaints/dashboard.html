@@ -1,0 +1,137 @@
+{% extends "complaints/base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+<h3 class="text-brand fw-bold mb-3"><i class="fa-solid fa-gauge me-2"></i>Staff Dashboard</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-2">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Total</div>
+            <div class="fs-4 fw-bold">{{ summary.total }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Pending</div>
+            <div class="fs-4 fw-bold">{{ summary.pending }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Analyzed</div>
+            <div class="fs-4 fw-bold">{{ summary.analyzed }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">In Progress</div>
+            <div class="fs-4 fw-bold">{{ summary.in_progress }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Resolved</div>
+            <div class="fs-4 fw-bold">{{ summary.resolved }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="card p-3 text-center border-danger">
+            <div class="text-muted small">High Priority Open</div>
+            <div class="fs-4 fw-bold text-danger">{{ summary.high_priority_open }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Search</label>
+            <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Name, phone, message...">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Status</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">All</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Category</label>
+            <select name="category" class="form-select form-select-sm">
+                <option value="">All</option>
+                {% for value, label in category_choices %}
+                    <option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Department</label>
+            <select name="department" class="form-select form-select-sm">
+                <option value="">All</option>
+                {% for value, label in department_choices %}
+                    <option value="{{ value }}" {% if filters.department == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Priority</label>
+            <select name="priority" class="form-select form-select-sm">
+                <option value="">All</option>
+                {% for value, label in priority_choices %}
+                    <option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-brand btn-sm w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Customer</th>
+                    <th>Message</th>
+                    <th>Category</th>
+                    <th>Department</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Reviewed</th>
+                    <th>Created</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td>{{ ticket.id }}</td>
+                    <td>{{ ticket.customer_name }}<br><span class="text-muted small">{{ ticket.phone_number }}</span></td>
+                    <td style="max-width: 260px;">{{ ticket.message_text|truncatechars:80 }}</td>
+                    <td><span class="badge bg-secondary">{{ ticket.get_category_display }}</span></td>
+                    <td>{{ ticket.get_department_display }}</td>
+                    <td><span class="badge badge-priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                    <td>{{ ticket.get_status_display }}</td>
+                    <td>
+                        {% if ticket.is_ai_reviewed %}
+                            <i class="fa-solid fa-check text-success"></i>
+                        {% else %}
+                            <i class="fa-solid fa-minus text-muted"></i>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ ticket.created_at|date:"d M Y, H:i" }}</td>
+                    <td><a href="{% url 'ticket_detail' ticket.id %}" class="btn btn-sm btn-outline-brand">View</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="10" class="text-center text-muted py-4">No tickets found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

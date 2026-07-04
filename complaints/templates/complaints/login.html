@@ -1,0 +1,29 @@
+{% extends "complaints/base.html" %}
+{% block title %}Staff Login{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h4 class="text-brand mb-3 text-center"><i class="fa-solid fa-user-shield me-2"></i>Staff Login</h4>
+            {% if form.errors %}
+                <div class="alert alert-danger">Invalid username or password.</div>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <input type="hidden" name="next" value="{{ next }}">
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-brand">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

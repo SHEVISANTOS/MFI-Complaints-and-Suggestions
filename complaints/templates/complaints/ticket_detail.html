@@ -1,0 +1,90 @@
+{% extends "complaints/base.html" %}
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+{% block content %}
+<a href="{% url 'dashboard' %}" class="text-decoration-none">&larr; Back to Dashboard</a>
+<h3 class="text-brand fw-bold mt-2 mb-4">Ticket #{{ ticket.id }}</h3>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card p-4 mb-4">
+            <h6 class="text-brand">Customer Info</h6>
+            <p class="mb-1"><strong>{{ ticket.customer_name }}</strong></p>
+            <p class="text-muted">{{ ticket.phone_number }}</p>
+            <hr>
+            <h6 class="text-brand">Original Message</h6>
+            <p class="fst-italic">"{{ ticket.message_text }}"</p>
+        </div>
+
+        <div class="card p-4">
+            <h6 class="text-brand">Gemini AI Output</h6>
+            <ul class="list-group list-group-flush mb-3">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Category</span><span class="badge bg-secondary">{{ ticket.get_category_display }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Department</span><span class="badge bg-info text-dark">{{ ticket.get_department_display }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Priority</span><span class="badge badge-priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Response time</span>
+                    <span>{% if ticket.ai_response_time_ms %}{{ ticket.ai_response_time_ms }} ms{% else %}n/a{% endif %}</span>
+                </li>
+            </ul>
+            <h6 class="text-brand">Draft Reply</h6>
+            <div class="alert alert-light border">{{ ticket.ai_draft_reply }}</div>
+            {% if ticket.ai_raw_error %}
+                <div class="alert alert-warning small mb-0">
+                    <strong>AI fallback used:</strong> {{ ticket.ai_raw_error }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card p-4">
+            <h6 class="text-brand mb-3">Staff Review &amp; Workflow</h6>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small">Status</label>
+                    {{ form.status }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Assign to</label>
+                    {{ form.assigned_to }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Staff Notes</label>
+                    {{ form.staff_notes }}
+                </div>
+
+                <hr>
+                <p class="text-muted small mb-3">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    Mark whether the AI got each field right. This feeds the system
+                    performance evaluation report.
+                </p>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-7"><label class="form-label small">Category correct?</label>{{ form.is_category_correct }}</div>
+                    <div class="col-5"><label class="form-label small">If wrong, correct value</label>{{ form.corrected_category }}</div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-7"><label class="form-label small">Department correct?</label>{{ form.is_department_correct }}</div>
+                    <div class="col-5"><label class="form-label small">If wrong, correct value</label>{{ form.corrected_department }}</div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-7"><label class="form-label small">Priority correct?</label>{{ form.is_priority_correct }}</div>
+                    <div class="col-5"><label class="form-label small">If wrong, correct value</label>{{ form.corrected_priority }}</div>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-brand">Save Review</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

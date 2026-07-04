@@ -1,0 +1,95 @@
+{% extends "complaints/base.html" %}
+{% block title %}System Evaluation{% endblock %}
+{% block content %}
+<h3 class="text-brand fw-bold mb-1"><i class="fa-solid fa-chart-line me-2"></i>System Performance Evaluation</h3>
+<p class="text-muted mb-4">Objective 5: Evaluate the AI classification accuracy and response performance of the system.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Total Tickets</div>
+            <div class="fs-4 fw-bold">{{ total }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Staff-Reviewed</div>
+            <div class="fs-4 fw-bold">{{ reviewed_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Avg. Gemini Response</div>
+            <div class="fs-4 fw-bold">{% if avg_response_ms %}{{ avg_response_ms|floatformat:0 }} ms{% else %}n/a{% endif %}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center border-warning">
+            <div class="text-muted small">API Error Rate</div>
+            <div class="fs-4 fw-bold">{{ error_rate }}% ({{ error_count }})</div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h6 class="text-brand mb-3">Classification Accuracy (based on staff review)</h6>
+    {% if reviewed_count == 0 %}
+        <p class="text-muted mb-0">No tickets have been reviewed by staff yet. Once staff mark
+        AI predictions as correct/incorrect on the ticket detail page, accuracy will appear here.</p>
+    {% else %}
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="text-muted small">Category accuracy</div>
+            <div class="fs-3 fw-bold">{% if category_accuracy is not None %}{{ category_accuracy }}%{% else %}n/a{% endif %}</div>
+        </div>
+        <div class="col-md-4">
+            <div class="text-muted small">Department accuracy</div>
+            <div class="fs-3 fw-bold">{% if department_accuracy is not None %}{{ department_accuracy }}%{% else %}n/a{% endif %}</div>
+        </div>
+        <div class="col-md-4">
+            <div class="text-muted small">Priority accuracy</div>
+            <div class="fs-3 fw-bold">{% if priority_accuracy is not None %}{{ priority_accuracy }}%{% else %}n/a{% endif %}</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="text-brand">By Category</h6>
+            <ul class="list-group list-group-flush">
+                {% for row in category_breakdown %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ row.category|default:"Unclassified" }}</span><span class="badge bg-secondary">{{ row.count }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="text-brand">By Department</h6>
+            <ul class="list-group list-group-flush">
+                {% for row in department_breakdown %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ row.department|default:"Unclassified" }}</span><span class="badge bg-info text-dark">{{ row.count }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="text-brand">By Priority</h6>
+            <ul class="list-group list-group-flush">
+                {% for row in priority_breakdown %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ row.priority|default:"Unclassified" }}</span><span class="badge badge-priority-{{ row.priority }}">{{ row.count }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

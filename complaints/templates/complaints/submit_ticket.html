@@ -1,0 +1,36 @@
+{% extends "complaints/base.html" %}
+{% block title %}Submit a Complaint or Suggestion{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="text-center mb-4">
+            <h2 class="text-brand fw-bold">Tuambie Maoni Yako / Tell Us Your Feedback</h2>
+            <p class="text-muted">
+                Andika malalamiko au pendekezo lako kwa Kiswahili au Kiingereza — mfumo wetu
+                unaotumia AI utakusaidia haraka.<br>
+                Write your complaint or suggestion in Swahili or English — our AI-powered
+                system will route it quickly to the right department.
+            </p>
+        </div>
+        <div class="card p-4">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-brand btn-lg">
+                        <i class="fa-solid fa-paper-plane me-2"></i>Tuma / Submit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
